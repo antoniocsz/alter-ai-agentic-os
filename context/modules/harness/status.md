@@ -744,6 +744,12 @@
   repositório no GitHub pela interface.
 - Decisões: atalho aponta para o Electron do `node_modules` (rodar de novo se mover a pasta).
 
+## Handoff (task 145 — imagem principal no README)
+- Feito: `docs/images/hero.png` (NOVO) — marca, frase do projeto e print real do Workspace (projeto de
+  demonstração "loja-online": tasks por estado, conversa contínua, diff da worktree) no topo do README.
+- Pendências: —
+- Decisões: print gerado do `harness serve` com dados de demonstração, não mockup.
+
 ## Histórico de handoffs
 ### Lote 2 — tasks 10, 11 e 12
 - Feito: limpeza de dogfood (tasks/módulos de exemplo do template removidos; identidade do

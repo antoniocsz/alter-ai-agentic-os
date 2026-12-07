@@ -1,5 +1,9 @@
 # AlterAI - Agentic OS
 
+<p align="center">
+  <img src="docs/images/hero.png" alt="Workspace do AlterAI - Agentic OS: tasks por estado na barra lateral, conversa contínua com o agente no centro e o diff da worktree à direita" width="100%">
+</p>
+
 **Sistema operacional para desenvolver software com agentes de IA.** O AlterAI - Agentic OS
 orquestra agentes de código — **Claude Code, Codex, OpenCode e Gemini** — sobre um pipeline de
 tasks com regras claras: cada task tem escopo declarado, roda isolada numa worktree do git, passa
