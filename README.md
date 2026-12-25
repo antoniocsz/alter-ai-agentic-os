@@ -1089,6 +1089,19 @@ npm run dist:win     # instalador (.exe) em apps/desktop/dist/ (também dist:mac
 - Janela isolada (sem Node na página); só a origem do serve navega dentro dela.
 - Detalhes em [`apps/desktop/README.md`](apps/desktop/README.md).
 
+### Site e releases
+
+- **Site**: [antoniocsz.github.io/alter-ai-agentic-os](https://antoniocsz.github.io/alter-ai-agentic-os/)
+  — fonte em `site/`, publicado pelo workflow `Pages` a cada push em `main` que toque o site.
+- **Releases**: empurrar uma tag `vX.Y.Z` roda o workflow `Release`, que gera os instaladores
+  (Windows `.exe`, macOS `.dmg` Intel e Apple Silicon, Linux `AppImage`) e publica a release com
+  eles e notas geradas dos commits. A versão do app vem da tag; tags com `-` (ex.: `v0.5.0-beta.1`)
+  saem como pre-release. Os instaladores não são assinados.
+
+```bash
+git tag v0.4.0 && git push origin v0.4.0
+```
+
 ## API local e canvas interativo
 
 O `harness serve` expõe uma **API local de execuções** e liga os controles da vista Execução

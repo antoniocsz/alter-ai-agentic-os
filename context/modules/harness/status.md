@@ -750,6 +750,23 @@
 - Pendências: —
 - Decisões: print gerado do `harness serve` com dados de demonstração, não mockup.
 
+## Handoff (task 146 — GitHub Pages e releases do app)
+- Feito: `site/` (NOVO, HTML+CSS estático, tema claro/escuro) — página do projeto com recursos,
+  começo rápido e downloads lidos da última release pela API do GitHub (fallback: link para
+  Releases). `.github/workflows/pages.yml` monta `_site` (copia `docs/images/hero.png` e o ícone do
+  app) e publica no Pages a cada push em `main` que toque o site. `.github/workflows/release.yml`:
+  tag `v*` → instaladores Windows (.exe), macOS (.dmg x64 + arm64) e Linux (AppImage) em matriz,
+  versão do app = versão da tag, release com notas geradas (tag com `-` vira pre-release).
+  `apps/desktop/package.json`: `artifactName` estável (`AlterAI-Agentic-OS-<v>-<os>-<arch>`) e dmg
+  nas duas arquiteturas; `package-lock.json` passou a ser versionado (`npm ci` no CI).
+- Pendências: ativar Settings → Pages → Source: GitHub Actions (uma vez, pelo dono do repo);
+  instaladores sem assinatura de código (Windows SmartScreen / macOS Gatekeeper avisam).
+- Decisões: sem cópia binária da imagem em `site/` (o workflow copia); a versão do
+  `package.json` do app continua 0.1.0 no repo — quem manda na release é a tag.
+- Revisado: build local `electron-builder --win --publish never` gerou
+  `AlterAI-Agentic-OS-0.4.0-win-x64.exe`; site conferido no navegador (sem release e com release
+  simulada: 4 botões de download corretos). macOS/Linux só verificáveis no runner.
+
 ## Histórico de handoffs
 ### Lote 2 — tasks 10, 11 e 12
 - Feito: limpeza de dogfood (tasks/módulos de exemplo do template removidos; identidade do

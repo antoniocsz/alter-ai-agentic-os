@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AlterAI - Agentic OS</title>
+  <meta name="description" content="Sistema operacional para desenvolver software com agentes de IA: pipeline de tasks com escopo, worktree isolada, gates de qualidade e app desktop.">
+  <meta property="og:title" content="AlterAI - Agentic OS">
+  <meta property="og:description" content="Orquestre Claude Code, Codex, OpenCode e Gemini sobre um pipeline de tasks com regras claras.">
+  <meta property="og:image" content="hero.png">
+  <link rel="icon" href="icon.png">
+  <link rel="stylesheet" href="styles.css">
+</head>
+<body>
+  <header class="top">
+    <div class="wrap top-row">
+      <a class="brand" href="./"><img src="icon.png" alt="" width="28" height="28">AlterAI - Agentic OS</a>
+      <nav>
+        <a href="#recursos">Recursos</a>
+        <a href="#comecar">Começar</a>
+        <a href="#download">Download</a>
+        <a href="https://github.com/antoniocsz/alter-ai-agentic-os">GitHub</a>
+      </nav>
+    </div>
+  </header>
+
+  <main>
+    <section class="hero wrap">
+      <h1>Desenvolva software com agentes de IA, com regras claras.</h1>
+      <p class="lead">O AlterAI orquestra <strong>Claude Code, Codex, OpenCode e Gemini</strong> sobre um pipeline de
+        tasks: cada task tem escopo declarado, roda isolada numa worktree do git, passa por gates de qualidade e
+        deixa um handoff para a próxima. Funciona em qualquer projeto, pela CLI <code>harness</code> ou pelo app desktop.</p>
+      <div class="cta">
+        <a class="btn primary" href="#download">Baixar o app</a>
+        <a class="btn" href="https://github.com/antoniocsz/alter-ai-agentic-os">Ver no GitHub</a>
+      </div>
+      <img class="shot" src="hero.png" width="1600" height="1000"
+        alt="Workspace do AlterAI: tasks por estado na barra lateral, conversa com o agente no centro e o diff da worktree à direita">
+    </section>
+
+    <section id="recursos" class="wrap">
+      <h2>O que ele faz</h2>
+      <div class="grid">
+        <article><h3>Pipeline de tasks</h3><p><code>queue → active → done</code> com escopo, prioridade e validação do que foi tocado no <code>finish</code>. Vários projetos num mesmo workspace.</p></article>
+        <article><h3>Agentes isolados</h3><p><code>harness run</code> executa a tool escolhida dentro da worktree da task, com permissões controladas, orçamento e registro de cada passo.</p></article>
+        <article><h3>Conversa contínua</h3><p>Continue a mesma sessão do agente com uma nova mensagem, sem recomeçar do zero.</p></article>
+        <article><h3>Fluxos entre agentes</h3><p>Implementar → revisar → corrigir até aprovar, competição com juiz e um coordenador que quebra features em ondas paralelas.</p></article>
+        <article><h3>Contexto e memória</h3><p>Pacote de contexto otimizado por task e memória em níveis (projeto, conhecimento, agente, task) aprovada por você.</p></article>
+        <article><h3>Qualidade e custo à vista</h3><p>Gates pós-execução, analytics por ferramenta e modelo, e limites de gasto por task, dia e mês.</p></article>
+      </div>
+    </section>
+
+    <section id="comecar" class="wrap">
+      <h2>Começo rápido</h2>
+      <p>CLI com Node ≥ 22.5, sem dependências:</p>
+<pre><code>pnpm harness init meu-projeto --profile web --git
+pnpm harness task "minha primeira task" --scope "src/a.ts"
+pnpm harness start 1 &amp;&amp; pnpm harness worktree start 1
+pnpm harness run 1 --tool claude</code></pre>
+      <p>O protocolo que todo agente segue está no <a href="https://github.com/antoniocsz/alter-ai-agentic-os/blob/main/AGENTS.md">AGENTS.md</a>
+        e cada parte está detalhada no <a href="https://github.com/antoniocsz/alter-ai-agentic-os#readme">README</a>.</p>
+    </section>
+
+    <section id="download" class="wrap">
+      <h2>App desktop</h2>
+      <p>Workspace com conversa, diff da worktree, modo Analisar, quadro e analytics. O instalador já leva o CLI do harness.</p>
+      <p class="muted" id="release-info">Buscando a última versão…</p>
+      <div class="downloads" id="downloads">
+        <a class="btn" href="https://github.com/antoniocsz/alter-ai-agentic-os/releases/latest">Ver todas as versões</a>
+      </div>
+      <p class="muted small">Os instaladores ainda não são assinados: no Windows, clique em <em>Mais informações → Executar assim mesmo</em>;
+        no macOS, abra com o botão direito → <em>Abrir</em> na primeira vez.</p>
+    </section>
+  </main>
+
+  <footer class="wrap foot">
+    <a href="https://github.com/antoniocsz/alter-ai-agentic-os">GitHub</a> ·
+    <a href="https://github.com/antoniocsz/alter-ai-agentic-os/releases">Releases</a> ·
+    <a href="https://github.com/antoniocsz/alter-ai-agentic-os/blob/main/CHANGELOG.md">Changelog</a>
+  </footer>
+
+  <script>
+    (async () => {
+      const info = document.getElementById('release-info');
+      const box = document.getElementById('downloads');
+      const kinds = [
+        { re: /\.exe$/i, label: 'Windows (.exe)' },
+        { re: /-arm64\.dmg$/i, label: 'macOS Apple Silicon (.dmg)' },
+        { re: /-x64\.dmg$/i, label: 'macOS Intel (.dmg)' },
+        { re: /\.AppImage$/i, label: 'Linux (AppImage)' },
+      ];
+      try {
+        const res = await fetch('https://api.github.com/repos/antoniocsz/alter-ai-agentic-os/releases/latest');
+        if (!res.ok) throw new Error(res.status);
+        const rel = await res.json();
+        const links = [];
+        for (const k of kinds) {
+          const asset = rel.assets.find(a => k.re.test(a.name) && !links.some(l => l.href === a.browser_download_url));
+          if (!asset) continue;
+          const a = document.createElement('a');
+          a.className = 'btn primary';
+          a.href = asset.browser_download_url;
+          a.textContent = k.label;
+          links.push(a);
+        }
+        box.prepend(...links);
+        const date = new Date(rel.published_at).toLocaleDateString('pt-BR');
+        info.textContent = `Versão ${rel.tag_name} · publicada em ${date}`;
+      } catch {
+        info.textContent = 'Ainda não há uma versão publicada, ou não deu para consultá-la agora.';
+      }
+    })();
+  </script>
+</body>
+</html>
