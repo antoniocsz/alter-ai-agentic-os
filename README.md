@@ -1097,6 +1097,9 @@ npm run dist:win     # instalador (.exe) em apps/desktop/dist/ (também dist:mac
   (Windows `.exe`, macOS `.dmg` Intel e Apple Silicon, Linux `AppImage`) e publica a release com
   eles e notas geradas dos commits. A versão do app vem da tag; tags com `-` (ex.: `v0.5.0-beta.1`)
   saem como pre-release. Os instaladores não são assinados.
+- **Release parcial**: se uma plataforma falhar (ex.: fila de runner de macOS), a release sai com as
+  que deram certo. Para completar, em *Actions → Release → Run workflow* informe a tag (`v0.4.0`) e
+  só a plataforma que faltou (`mac`); o instalador é anexado à mesma release.
 
 ```bash
 git tag v0.4.0 && git push origin v0.4.0

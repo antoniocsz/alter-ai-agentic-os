@@ -767,6 +767,14 @@
   `AlterAI-Agentic-OS-0.4.0-win-x64.exe`; site conferido no navegador (sem release e com release
   simulada: 4 botões de download corretos). macOS/Linux só verificáveis no runner.
 
+## Handoff (task 147 — release publica as plataformas que deram certo)
+- Feito: `release.yml` com job `plan` (matriz filtrada por `platforms`), `release` com
+  `if: always()` (publica se ao menos um instalador saiu, com aviso no run) e `workflow_dispatch`
+  (`tag` + `platforms`) que faz checkout da tag e anexa à mesma release; `timeout-minutes: 40` no build.
+- Pendências: v0.4.0 — a execução da tag usou o workflow antigo (macOS sem runner → release
+  pulada); publicar com Run workflow (tag v0.4.0) pelo GitHub.
+- Decisões: completar release por dispatch em vez de mover a tag.
+
 ## Histórico de handoffs
 ### Lote 2 — tasks 10, 11 e 12
 - Feito: limpeza de dogfood (tasks/módulos de exemplo do template removidos; identidade do

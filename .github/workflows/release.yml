@@ -2,31 +2,57 @@ name: Release
 
 # Empurrar uma tag vX.Y.Z gera os instaladores do app desktop (Windows, macOS, Linux)
 # e publica a release no GitHub com eles anexados e notas geradas a partir dos commits.
+# A release sai com as plataformas que deram certo; uma que falhou (ex.: fila de runner de
+# macOS) entra depois na MESMA release por "Run workflow" com a tag e só essa plataforma.
 on:
   push:
     tags: ["v*"]
+  workflow_dispatch:
+    inputs:
+      tag:
+        description: "Tag já existente da release (ex.: v0.4.0)"
+        required: true
+      platforms:
+        description: "Plataformas a gerar, separadas por vírgula: win, mac, linux"
+        default: "win,mac,linux"
 
 permissions:
   contents: write
 
+env:
+  TAG: ${{ inputs.tag || github.ref_name }}
+
 jobs:
+  plan:
+    runs-on: ubuntu-latest
+    outputs:
+      matrix: ${{ steps.matrix.outputs.matrix }}
+    steps:
+      - id: matrix
+        shell: bash
+        env:
+          WANT: ${{ inputs.platforms || 'win,mac,linux' }}
+        run: |
+          all='[{"name":"win","os":"windows-latest"},{"name":"mac","os":"macos-latest"},{"name":"linux","os":"ubuntu-latest"}]'
+          matrix=$(jq -c --arg want "$WANT" '[.[] | select(.name as $n | $want | gsub(" ";"") | split(",") | index($n))]' <<<"$all")
+          if [ "$matrix" = "[]" ]; then echo "nenhuma plataforma válida em: $WANT" >&2; exit 1; fi
+          echo "matrix=$matrix" >> "$GITHUB_OUTPUT"
+
   build:
+    needs: plan
     strategy:
       fail-fast: false
       matrix:
-        include:
-          - os: windows-latest
-            target: --win
-          - os: macos-latest
-            target: --mac
-          - os: ubuntu-latest
-            target: --linux
+        include: ${{ fromJSON(needs.plan.outputs.matrix) }}
     runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
     defaults:
       run:
         working-directory: apps/desktop
     steps:
       - uses: actions/checkout@v5
+        with:
+          ref: ${{ env.TAG }}
       - uses: actions/setup-node@v5
         with:
           node-version: 22
@@ -35,15 +61,15 @@ jobs:
       - run: npm ci
       - name: versão do app = versão da tag
         shell: bash
-        run: npm version "${GITHUB_REF_NAME#v}" --no-git-tag-version --allow-same-version
+        run: npm version "${TAG#v}" --no-git-tag-version --allow-same-version
       - name: gerar instalador
-        run: npx electron-builder ${{ matrix.target }} --publish never
+        run: npx electron-builder --${{ matrix.name }} --publish never
         env:
           # sem certificado: instaladores não assinados
           CSC_IDENTITY_AUTO_DISCOVERY: "false"
       - uses: actions/upload-artifact@v4
         with:
-          name: dist-${{ matrix.os }}
+          name: dist-${{ matrix.name }}
           if-no-files-found: error
           path: |
             apps/desktop/dist/*.exe
@@ -51,15 +77,28 @@ jobs:
             apps/desktop/dist/*.AppImage
 
   release:
-    needs: build
+    needs: [plan, build]
+    # publica mesmo se alguma plataforma falhou ou ficou sem runner
+    if: ${{ always() && needs.plan.result == 'success' }}
     runs-on: ubuntu-latest
     steps:
       - uses: actions/download-artifact@v5
         with:
           path: dist
           merge-multiple: true
+      - name: conferir instaladores
+        shell: bash
+        run: |
+          shopt -s nullglob
+          files=(dist/*)
+          if [ ${#files[@]} -eq 0 ]; then echo "nenhuma plataforma gerou instalador" >&2; exit 1; fi
+          printf '%s\n' "${files[@]}"
+          if [ "${{ needs.build.result }}" != "success" ]; then
+            echo "::warning::release publicada sem todas as plataformas; complete com Run workflow (tag $TAG + plataforma que falhou)"
+          fi
       - uses: softprops/action-gh-release@v2
         with:
+          tag_name: ${{ env.TAG }}
           files: dist/*
           generate_release_notes: true
-          prerelease: ${{ contains(github.ref_name, '-') }}
+          prerelease: ${{ contains(env.TAG, '-') }}
